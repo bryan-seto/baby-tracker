@@ -1,0 +1,1509 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Baby tracker demo</title>
+    <meta
+      name="claude:search"
+      content="A tappable demo of a family baby tracker for a phone. The reader logs milk, sleep and diapers with large coloured buttons, finishes an entry later, and sees when the next milk and nap are likely. All data is made up. Also called: feeding log, nap tracker."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fff4c4" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700&display=swap"
+    />
+    <style>
+      :root {
+  color-scheme: light;
+  --ink: #3a2e5c;
+  --sub: #756b92;
+  --sun: #ffd64f;
+  --sky: #d9f0ff;
+  --blue: #1677c9;
+  --pink: #ffe1ea;
+  --rose: #c9305f;
+  --lav: #e8e3ff;
+  --vio: #6547cf;
+  --line: #f0edf7;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font:
+    600 17px/1.35 Nunito,
+    ui-rounded,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2,
+button,
+.big {
+  font-family: Fredoka, ui-rounded, system-ui, sans-serif;
+  font-weight: 600;
+}
+button,
+input {
+  font-size: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  min-height: 44px;
+}
+input {
+  font-family: inherit;
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 3px solid var(--vio);
+  outline-offset: 2px;
+}
+.sub {
+  color: var(--sub);
+  font-size: 15px;
+}
+main {
+  max-width: 460px;
+  margin: auto;
+  padding: 14px 16px 80px;
+}
+[hidden] {
+  display: none !important;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.hero {
+  background: #fff4c4;
+  border-radius: 0 0 30px 30px;
+  padding: 12px 16px 14px;
+  transition: background 0.5s;
+}
+.zz .hero {
+  background: var(--lav);
+}
+.hero > div {
+  max-width: 428px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#star {
+  width: 84px;
+  height: 80px;
+  flex: none;
+  animation: bob 3s ease-in-out infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+#star g {
+  display: none;
+}
+#star[data-f='happy'] .happy,
+#star[data-f='tired'] .tired,
+#star[data-f='sleep'] .sleep {
+  display: block;
+}
+#nw {
+  flex: 1;
+  text-align: left;
+  padding: 0;
+  font:
+    600 16px/1.25 Nunito,
+    sans-serif;
+}
+#nw b {
+  display: block;
+  font:
+    600 34px/1.1 Fredoka,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#nw span {
+  display: block;
+}
+#me {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1.1;
+  padding: 0;
+  min-width: 64px;
+  max-width: 84px;
+}
+#me .av {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.av {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font:
+    600 13px Fredoka,
+    sans-serif;
+  flex: none;
+}
+
+main {
+  padding-top: 14px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cd {
+  border-radius: 28px;
+  padding: 14px 12px 12px;
+  background: var(--sky);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.cd + .cd {
+  background: var(--lav);
+}
+.cd h2 {
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+svg.i {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.rg {
+  position: relative;
+  width: 128px;
+  padding: 0;
+  margin-top: 6px;
+}
+.rg svg {
+  display: block;
+  width: 128px;
+  height: 128px;
+  transform: rotate(-90deg);
+}
+.rg circle {
+  fill: none;
+  stroke-width: 12;
+}
+.tk {
+  stroke: #fff;
+}
+.pr {
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s;
+}
+.pr.g {
+  stroke: #2fae66;
+}
+.pr.y {
+  stroke: #f0a90c;
+}
+.pr.r {
+  stroke: #e5484d;
+}
+.pr.n {
+  stroke: none;
+}
+.rg span {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 128px;
+  display: grid;
+  align-content: center;
+}
+.rg b {
+  font:
+    600 25px/1.1 Fredoka,
+    sans-serif;
+}
+#r2 b {
+  font-size: 21px;
+}
+.rg small,
+.nx small {
+  font:
+    600 14px/1.3 Nunito,
+    sans-serif;
+  color: #5b5175;
+}
+.rg em {
+  display: inline-block;
+  font:
+    600 15px/1 Fredoka,
+    sans-serif;
+  background: #fff;
+  border-radius: 12px;
+  padding: 5px 12px;
+  margin-top: 4px;
+}
+em.g {
+  color: #1a7a43;
+}
+em.y {
+  color: #8a5d00;
+}
+em.r {
+  color: #b3262b;
+}
+.nx {
+  margin-top: 10px;
+  min-height: 50px;
+}
+.nx small {
+  display: block;
+}
+.nx b {
+  font:
+    600 20px/1.3 Fredoka,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.nx .hot {
+  background: var(--sun);
+  border-radius: 12px;
+  padding: 1px 10px;
+}
+.ls {
+  font-size: 14px;
+  color: #5b5175;
+  min-height: 20px;
+  margin: 2px 0 10px;
+}
+.go {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 28px;
+  color: #fff;
+  font-size: 20px;
+  background: var(--blue);
+  box-shadow: 0 4px #0e548f;
+  margin-top: auto;
+}
+.go:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+#zb {
+  background: var(--vio);
+  box-shadow: 0 4px #4a31a3;
+}
+.zz #zb {
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 4px #dba818;
+}
+.dp {
+  margin-top: 12px;
+  border-radius: 28px;
+  background: var(--pink);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dp svg.i {
+  width: 38px;
+  height: 38px;
+}
+.dp div {
+  flex: 1;
+  line-height: 1.25;
+}
+.dp b {
+  display: block;
+  font:
+    600 19px/1.25 Fredoka,
+    sans-serif;
+}
+.dp span {
+  font-size: 14px;
+  color: #5b5175;
+}
+.dp .go {
+  width: 132px;
+  margin: 0;
+  background: var(--rose);
+  box-shadow: 0 4px #8f1f43;
+}
+#tip {
+  margin-top: 12px;
+  border-radius: 26px;
+  background: #fff4c4;
+  padding: 16px;
+  text-align: center;
+}
+#tip button {
+  padding: 0 18px;
+  text-decoration: underline;
+}
+.lh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 22px 4px 0;
+}
+.lh h2 {
+  font-size: 22px;
+}
+.lh a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #1a7a43;
+  font:
+    600 17px Fredoka,
+    sans-serif;
+  text-decoration: none;
+}
+ul {
+  list-style: none;
+}
+li {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid var(--line);
+  min-height: 52px;
+}
+li:last-child {
+  border: 0;
+}
+li > button:first-child {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  text-align: left;
+  font:
+    600 17px/1.3 Nunito,
+    sans-serif;
+}
+li b {
+  flex: 1;
+  font-weight: 700;
+}
+li button span {
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+li em {
+  font-style: normal;
+  color: var(--rose);
+  font-size: 14px;
+}
+.by {
+  width: 92px;
+  display: grid;
+  justify-items: end;
+  align-items: center;
+  padding: 0;
+}
+.by i {
+  font:
+    600 14px/1 Fredoka,
+    sans-serif;
+  font-style: normal;
+  border-radius: 13px;
+  padding: 6px 10px;
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.by .no {
+  color: var(--rose);
+  box-shadow: inset 0 0 0 2px var(--rose);
+}
+#sv,
+#xs {
+  text-align: center;
+  margin-top: 14px;
+}
+#bk {
+  display: block;
+  margin: auto;
+  text-decoration: underline;
+}
+
+dialog {
+  border: 0;
+  padding: 18px 18px max(22px, env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: 460px;
+  margin: auto auto 0;
+  border-radius: 34px 34px 0 0;
+  background: #fff;
+  color: var(--ink);
+  max-height: 94vh;
+  overflow: auto;
+}
+dialog.up {
+  margin: 0 auto auto;
+  border-radius: 0 0 34px 34px;
+  padding-top: max(18px, env(safe-area-inset-top));
+}
+dialog[open] {
+  animation: up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes up {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
+dialog::backdrop {
+  background: #3a2e5c66;
+}
+.dh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.dh h2 {
+  font-size: 25px;
+}
+.dh button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--line);
+  font-size: 19px;
+  padding: 0;
+  flex: none;
+}
+.am {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin: -6px 0 10px;
+}
+.am output {
+  font:
+    600 54px/1.1 Fredoka,
+    sans-serif;
+}
+.am .no {
+  color: #c9c2da;
+}
+h3 {
+  font:
+    600 17px Fredoka,
+    sans-serif;
+  margin: 14px 0 8px;
+}
+.sg {
+  display: flex;
+  gap: 8px;
+}
+.sg button {
+  flex: 1;
+  min-height: 52px;
+  border-radius: 18px;
+  background: var(--line);
+  padding: 4px;
+}
+.sg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.sg i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  margin: 3px auto 2px;
+  border: 2px solid #fff;
+}
+.pee button {
+  position: relative;
+  overflow: hidden;
+  background: #eef7ff;
+  height: 70px;
+  z-index: 0;
+}
+.pee button::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--h) * 1%);
+  background: #ffe37a;
+  z-index: -1;
+}
+.pee button[aria-pressed='true'] {
+  background: #eef7ff;
+  color: var(--ink);
+  outline: 4px solid var(--ink);
+  outline-offset: -4px;
+}
+.kp {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.kp button {
+  min-height: 48px;
+  border-radius: 16px;
+  background: var(--sky);
+  font-size: 23px;
+  touch-action: manipulation;
+}
+.kp button:active {
+  background: #b5e0fb;
+}
+.tr {
+  margin-top: 14px;
+  border-radius: 18px;
+  background: var(--line);
+  padding: 0 8px 0 18px;
+}
+.tr label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+}
+.tr label + label {
+  border-top: 2px solid #fff;
+}
+.tr input {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  height: 42px;
+  min-height: 42px;
+  width: auto;
+  min-width: 118px;
+  padding: 0 12px;
+  text-align: center;
+  font:
+    600 18px Fredoka,
+    sans-serif;
+  color: var(--vio);
+}
+.tr input::-webkit-date-and-time-value {
+  text-align: center;
+  margin: 0;
+}
+#er {
+  color: var(--rose);
+  margin-top: 10px;
+  text-align: center;
+}
+#er:empty {
+  display: none;
+}
+#ok {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 28px;
+  background: var(--vio);
+  color: #fff;
+  font-size: 21px;
+  margin-top: 14px;
+}
+#ok:disabled {
+  background: #d9d4e8;
+  color: #5f5679;
+}
+#del {
+  width: 100%;
+  color: var(--rose);
+}
+.ww {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ww button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  border-radius: 20px;
+  background: var(--line);
+  padding: 0 14px;
+  font-size: 18px;
+}
+.ot {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 10px;
+}
+.ot input {
+  flex: 1;
+  min-height: 58px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--line);
+  padding: 0 16px;
+}
+.ot button {
+  background: var(--vio);
+  color: #fff;
+}
+dl {
+  margin: 0;
+}
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 2px solid var(--line);
+}
+dd {
+  margin: 0;
+  font:
+    600 18px Fredoka,
+    sans-serif;
+}
+dl + p {
+  margin-top: 12px;
+}
+.doc {
+  background: #ffd9d9;
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  translate: -50% 0;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 28px;
+  padding: 5px 10px 5px 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-height: 54px;
+}
+#toast span {
+  padding-right: 12px;
+}
+#toast button {
+  color: var(--sun);
+  padding: 0 12px;
+}
+@media (max-width: 385px) {
+  .ls {
+    font-size: 13px;
+    white-space: nowrap;
+    letter-spacing: -0.2px;
+  }
+  #star {
+    width: 66px;
+    height: 63px;
+  }
+  #nw b {
+    font-size: 28px;
+  }
+  #nw {
+    font-size: 15px;
+  }
+  .hero > div {
+    gap: 8px;
+  }
+  .cd {
+    padding-inline: 9px;
+  }
+  .dp .go {
+    width: 104px;
+  }
+}
+
+.hero {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.lh {
+  min-height: 44px;
+}
+#todo {
+  margin-bottom: 12px;
+  border-radius: 26px;
+  background: #fff4c4;
+  padding: 12px 14px 6px;
+}
+#todo h2 {
+  font-size: 19px;
+  margin-bottom: 2px;
+}
+#todo li {
+  border-color: #fff;
+}
+#todo li b small {
+  display: block;
+  font:
+    600 14px/1.3 Nunito,
+    sans-serif;
+  color: #5b5175;
+}
+#todo .fin {
+  flex: none;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 22px;
+  padding: 11px 16px;
+  font:
+    600 16px/1.35 Fredoka,
+    sans-serif;
+}
+.ago button {
+  min-height: 44px;
+  font-size: 16px;
+}
+.ago {
+  margin-top: 14px;
+}
+.ago + .tr {
+  margin-top: 8px;
+}
+.kept {
+  text-align: center;
+  margin: -8px 0 10px;
+}
+
+#note {
+  background: var(--ink);
+  color: #fff;
+  text-align: center;
+  font-size: 14px;
+  padding: 7px 12px;
+}
+
+    </style>
+  </head>
+  <body>
+    <p id="note">Demo with made-up data. Reload to start again.</p>
+    <section class="hero" id="hero">
+      <div>
+        <svg id="star" viewBox="0 0 120 115" data-f="happy" aria-hidden="true">
+          <path
+            d="M60 9c4 0 6 3 8 7l9 19c1 2 3 3 5 3l20 3c8 1 11 9 5 15L92 71c-2 2-2 4-2 6l4 20c1 8-6 13-13 9L64 97c-3-1-5-1-8 0l-17 9c-7 4-14-1-13-9l4-20c0-2 0-4-2-6L13 56c-6-6-3-14 5-15l20-3c2 0 4-1 5-3l9-19c2-4 4-7 8-7z"
+            fill="#ffd64f"
+            stroke="#f0b429"
+            stroke-width="2.500"
+          />
+          <circle cx="39" cy="68" r="6" fill="#ff9fb0" />
+          <circle cx="81" cy="68" r="6" fill="#ff9fb0" />
+          <g class="happy">
+            <circle cx="48" cy="57" r="4.500" fill="#3a2e5c" />
+            <circle cx="72" cy="57" r="4.500" fill="#3a2e5c" />
+            <circle cx="49.500" cy="55.500" r="1.500" fill="#fff" />
+            <circle cx="73.500" cy="55.500" r="1.500" fill="#fff" />
+            <path d="M51 67q9 11 18 0z" fill="#e2476d" />
+          </g>
+          <g class="tired" fill="none" stroke="#3a2e5c" stroke-width="3" stroke-linecap="round">
+            <path d="M43 57h10M67 57h10" />
+            <path d="M45 61q3 3 6 0M69 61q3 3 6 0" stroke-width="2" />
+            <ellipse cx="60" cy="72" rx="4" ry="5" fill="#e2476d" stroke="none" />
+          </g>
+          <g class="sleep" fill="none" stroke="#3a2e5c" stroke-width="3" stroke-linecap="round">
+            <path d="M43 57q5 5 10 0M67 57q5 5 10 0M56 70q4 3 8 0" />
+            <path d="M96 14h9l-9 10h9M108 3h6l-6 7h6" stroke="#6547cf" stroke-width="2.500" stroke-linejoin="round" />
+          </g></svg
+        ><button id="nw"><span id="st"></span><b id="tm"></b><span id="sn"></span></button><button id="me"></button>
+      </div>
+    </section>
+    <main id="app">
+      <section id="todo" hidden>
+        <h2>To finish</h2>
+        <ul id="tl"></ul>
+      </section>
+      <div class="two">
+        <section class="cd" id="c1">
+          <h2>
+            <svg class="i" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M13 7V5a3 3 0 0 1 6 0v2z" fill="#ffb27a" />
+              <rect x="10" y="7" width="12" height="4" rx="1.500" fill="#1677c9" />
+              <path
+                d="M11 11h10c0 2 2.500 3 2.500 6v9a4 4 0 0 1-4 4h-7a4 4 0 0 1-4-4v-9c0-3 2.500-4 2.500-6z"
+                fill="#d9f0ff"
+                stroke="#1677c9"
+                stroke-width="1.800"
+              />
+              <path d="M9.500 19h13v7a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3z" fill="#fff" /></svg
+            >Milk
+          </h2>
+          <button class="rg" id="r1"></button>
+          <div class="nx" id="n1"></div>
+          <p class="ls" id="l1"></p>
+          <button class="go" id="b1">Add milk</button>
+        </section>
+        <section class="cd" id="c2">
+          <h2>
+            <svg class="i" viewBox="0 0 32 32" aria-hidden="true">
+              <path
+                d="M27 20A12 12 0 0 1 12 5a12 12 0 1 0 15 15z"
+                fill="#cfc5ff"
+                stroke="#6547cf"
+                stroke-width="1.800"
+                stroke-linejoin="round"
+              /></svg
+            >Sleep
+          </h2>
+          <button class="rg" id="r2"></button>
+          <div class="nx" id="n2"></div>
+          <p class="ls" id="l2"></p>
+          <button class="go" id="zb"></button>
+        </section>
+      </div>
+      <section class="dp" id="c3">
+        <svg class="i" viewBox="0 0 32 32" aria-hidden="true">
+          <path
+            d="M3 8h26v5c0 8-6 13-13 13S3 21 3 13z"
+            fill="#ffe1ea"
+            stroke="#e2476d"
+            stroke-width="1.800"
+            stroke-linejoin="round"
+          />
+          <path d="M3 14c5 0 8 4 8 10M29 14c-5 0-8 4-8 10" fill="none" stroke="#e2476d" stroke-width="1.800" />
+          <path d="M16 18.500l-3-3a1.900 1.900 0 0 1 3-2.300 1.900 1.900 0 0 1 3 2.300z" fill="#e2476d" />
+        </svg>
+        <div><b>Diaper</b><span id="dn"></span><br /><span id="dl"></span></div>
+        <button class="go" id="b3">Add</button>
+      </section>
+      <div id="tip" hidden>
+        <p id="tq"></p>
+        <button id="ty">Stop</button><button id="tn">Keep</button>
+      </div>
+      <div class="lh"><h2>Today</h2></div>
+      <ul id="log"></ul>
+      <button class="sub" id="bk" hidden>Log everything again</button>
+    </main>
+    <dialog id="dg" aria-labelledby="dt">
+      <div class="dh">
+        <h2 id="dt"></h2>
+        <button id="no" aria-label="Close">✕</button>
+      </div>
+      <form id="fm">
+        <div id="db"></div>
+        <p id="er" role="alert"></p>
+        <button id="ok">Save</button><button type="button" id="del">Delete</button>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden><span id="tt"></span><button id="tu">Undo</button></div>
+    <script>
+(() => {
+  // src/forecast.js
+  var MIN = 6e4;
+  var HR = 60 * MIN;
+  var DAY = 24 * HR;
+  var AWAKE_BY_AGE = [
+    [0, 30, 60, 5],
+    [1, 60, 120, 4],
+    [3, 75, 150, 4],
+    [5, 120, 240, 3],
+    [7, 150, 270, 2],
+    [10, 180, 360, 2],
+    [13, 150, 360, 2],
+    [15, 180, 360, 1],
+    [18, 240, 360, 1],
+    [24, 300, 360, 1]
+  ];
+  var STOP = [
+    ["diaper", 12, "diapers"],
+    ["milk", 13, "milk"],
+    ["sleep", 24, "sleep"]
+  ];
+  var day0 = (t) => new Date(t).setHours(0, 0, 0, 0);
+  var minuteOfDay = (t) => (t - day0(t)) / MIN;
+  var sum = (list) => list.reduce((a, b) => a + b, 0);
+  var isDay = (t) => minuteOfDay(t) >= 480 && minuteOfDay(t) < 1050;
+  var unfinished = (x) => x.k === "milk" && !x.ml || x.k === "diaper" && !x.pee && !x.poo;
+  function quantile(values, p) {
+    const sorted = [...values].sort((a, b) => a - b);
+    const place = (sorted.length - 1) * p;
+    const low = Math.floor(place);
+    const high = Math.min(low + 1, sorted.length - 1);
+    return sorted[low] + (sorted[high] - sorted[low]) * (place - low);
+  }
+  function word([from, to, middle], now) {
+    const centre = middle || (from + to) / 2;
+    if (now >= centre - 15 * MIN) return "Now";
+    if (now >= centre - 60 * MIN) return "Soon";
+    return "Later";
+  }
+  var bottleSize = (ml) => ml < 115 ? 0 : ml < 155 ? 1 : 2;
+  function forecast({ rows, n, cfg }) {
+    const milks = rows.filter((x) => x.k === "milk");
+    const sleeps = rows.filter((x) => x.k === "sleep" && (x.mark || !x.e || x.e - x.t >= 10 * MIN));
+    const finished = sleeps.filter((x) => x.e);
+    function months() {
+      const now = new Date(n);
+      const whole = (now.getFullYear() - cfg.born.getFullYear()) * 12 + now.getMonth() - cfg.born.getMonth();
+      return now.getDate() < cfg.born.getDate() ? whole - 1 : whole;
+    }
+    function usualMl() {
+      const last = milks.filter((x) => x.ml).slice(-10).map((x) => x.ml);
+      return last.length ? quantile(last, 0.5) : 150;
+    }
+    function usualMilk() {
+      const days = /* @__PURE__ */ new Map();
+      for (const x of milks) {
+        if (!x.ml || x.t >= day0(n) || x.t <= day0(n) - 15 * DAY) continue;
+        const day = day0(x.t);
+        days.set(day, [...days.get(day) || [], x.ml]);
+      }
+      const totals = [...days.values()].filter((d) => d.length >= 4).map(sum);
+      return totals.length >= 5 ? quantile(totals, 0.5) : 0;
+    }
+    const openNaps = () => sleeps.filter((x) => !x.e && !sleeps.some((y) => y.e > x.t));
+    const sleepNow = () => openNaps()[0] || [...finished].sort((a, b) => a.e - b.e).at(-1);
+    const tooLong = (x) => !!x && !x.e && n - x.t > (isDay(x.t) ? 3 : 12) * HR;
+    const guess = () => rows.find((x) => x.k !== "sleep" && x.t >= day0(n) + 6 * HR)?.t;
+    function stats() {
+      const since = n - DAY;
+      const milkFrom = (from) => sum(milks.filter((x) => x.t >= from && x.t <= n).map((x) => x.ml || 0));
+      const sleepFrom = (from) => sum(sleeps.filter((x) => !x.mark).map((x) => Math.max(0, (x.e || n) - Math.max(x.t, from)))) / HR;
+      const age = months();
+      const [milkRed, milkLow, milkHigh] = age < 12 ? [400, 500, 950] : [200, 300, 750];
+      const [sleepRed, sleepLow, sleepHigh] = age < 12 ? [10, 12, 16] : age < 36 ? [9, 11, 14] : [8, 10, 13];
+      const milk = milkFrom(since);
+      const sleep = sleepFrom(since);
+      const usual = usualMilk();
+      const milkState = milk < milkRed ? ["r", "Low"] : milk < milkLow || milk < usual * 0.75 ? ["y", "A bit low"] : milk > milkHigh ? ["y", "High"] : ["g", "Good"];
+      const sleepState = sleep < sleepRed ? ["r", "Low"] : sleep < sleepLow ? ["y", "A bit low"] : sleep > sleepHigh ? ["y", "High"] : ["g", "Good"];
+      const night = sleeps.some((x) => {
+        const end = x.e || n;
+        return !x.mark && !isDay(x.t) && end > since && end - x.t >= 3 * HR;
+      });
+      return {
+        milk: {
+          now: milkFrom(day0(n)),
+          day: milk,
+          goal: Math.round((usual || milkLow) / 10) * 10,
+          u: usual,
+          g: [milkLow, milkHigh],
+          s: milkState
+        },
+        sleep: { now: sleepFrom(day0(n)), day: sleep, goal: sleepLow, night, g: [sleepLow, sleepHigh], s: sleepState }
+      };
+    }
+    function milkNext() {
+      const last = milks.at(-1);
+      if (!last || n - last.t > 12 * HR) return null;
+      const usual = usualMl();
+      const sizeOf = (x) => bottleSize(x.ml || usual);
+      const recent = milks.slice(-60);
+      const gaps = [];
+      for (let i = 0; i < recent.length - 1; i++) {
+        const gap = (recent[i + 1].t - recent[i].t) / MIN;
+        if (sizeOf(recent[i]) === sizeOf(last) && gap > 60 && gap < 420) gaps.push(gap);
+      }
+      const [low, high, middle] = gaps.length >= 8 ? [quantile(gaps, 0.25), quantile(gaps, 0.75), quantile(gaps, 0.5)] : cfg.gap[sizeOf(last)];
+      return [low, high, middle].map((m) => last.t + m * MIN);
+    }
+    function sleepNext() {
+      const last = sleepNow();
+      const clock = minuteOfDay(n);
+      if (last && !last.e) {
+        if (!isDay(last.t)) return { n: "Sleep", s: "Night night" };
+        const lengths = finished.filter((x) => !x.mark && isDay(x.t)).slice(-20).map((x) => (x.e - x.t) / MIN).filter((m) => m < 240);
+        const [low, high] = lengths.length >= 5 ? [quantile(lengths, 0.25), quantile(lengths, 0.75)] : cfg.nap;
+        return { n: "Wake", w: [last.t + low * MIN, last.t + high * MIN] };
+      }
+      if (clock < 360 || clock >= 1260) return { n: "Night", s: "Back to sleep" };
+      const age = months();
+      const [, shortest, longest, mostNaps] = AWAKE_BY_AGE.filter((a) => a[0] <= age).at(-1);
+      const napsToday = finished.filter((x) => x.t >= day0(n) && !x.mark && isDay(x.t)).length;
+      const name = napsToday < mostNaps && clock < 1020 ? "Nap" : "Bed";
+      const wokeKnown = last && n - last.e < 9 * HR;
+      const woke = wokeKnown ? last.e : guess();
+      if (!woke) return { n: name, w: null };
+      if (wokeKnown) {
+        const recent = finished.slice(-30);
+        const awake = [];
+        for (let i = 0; i < recent.length - 1; i++) {
+          const gap = (recent[i + 1].t - recent[i].e) / MIN;
+          if (!recent[i + 1].mark && isDay(recent[i + 1].t) && gap > 45 && gap < 420) awake.push(gap);
+        }
+        if (awake.length >= 5) {
+          const low = Math.max(shortest, quantile(awake, 0.25));
+          const high = Math.min(longest, quantile(awake, 0.75));
+          if (high - low >= 20) return { n: name, w: [woke + low * MIN, woke + high * MIN] };
+        }
+      }
+      return { n: name, w: [woke + shortest * MIN, woke + longest * MIN] };
+    }
+    const stopAsk = (keep) => STOP.find(([kind, from]) => months() >= from && !keep[kind]);
+    return { months, usualMl, usualMilk, stats, openNaps, sleepNow, tooLong, guess, milkNext, sleepNext, stopAsk };
+  }
+
+  // demo/store.js
+  var PEOPLE = [["Alex", "#a9dcff"], ["Sam", "#ffc4d5"], ["Nana", "#ffd9a8"], ["Pop", "#d6ccff"]];
+  function sampleWeek(now) {
+    const rows = [];
+    const people = PEOPLE.map((p) => p[0]);
+    const add = (x) => x.t <= now && (x.e || 0) <= now && rows.push({ ...x, id: "s" + rows.length, by: people[rows.length % people.length] });
+    for (let d = 7; d >= 0; d--) {
+      const day = day0(now - d * 24 * HR);
+      const at2 = (h, m) => day + h * HR + (m + d * 7 % 20) * MIN;
+      add({ k: "sleep", t: at2(-4, 10), e: at2(6, 20) });
+      [[6, 40, 180], [10, 30, 150], [14, 20, 150], [18, 0, 170]].forEach(([h, m, ml]) => add({ k: "milk", t: at2(h, m), ml: ml - d % 2 * 10 }));
+      add({ k: "sleep", t: at2(9, 0), e: at2(10, 15) });
+      add({ k: "sleep", t: at2(13, 5), e: at2(14, 10 + d) });
+      [[6, 30, 100], [10, 45, 50], [14, 35, 75], [18, 30, 50]].forEach(([h, m, pee], i) => add({ k: "diaper", t: at2(h, m), pee, ...i === 1 ? { poo: "Big", col: "Brown" } : {} }));
+    }
+    rows.push({ id: "todo", k: "diaper", t: now - 12 * MIN, pee: 0, by: "Sam" });
+    return rows;
+  }
+  function createDemoStore({ onChange, now = Date.now() }) {
+    const rows = new Map(sampleWeek(now).map((x) => [x.id, x]));
+    const birthday = new Date(now);
+    birthday.setMonth(birthday.getMonth() - 8, 1);
+    let keep = {};
+    const change = (f) => {
+      f();
+      onChange();
+    };
+    return {
+      info: {
+        name: "Mia",
+        who: PEOPLE,
+        cfg: { born: birthday, gap: [[120, 210, 165], [180, 270, 220], [210, 300, 250]], nap: [45, 90] }
+      },
+      get keep() {
+        return keep;
+      },
+      all: () => [...rows.values()].sort((a, b) => a.t - b.t),
+      get: (id) => rows.get(id),
+      put: (x) => change(() => rows.set(x.id, { ...x })),
+      drop: (id) => change(() => rows.delete(id)),
+      setKeep: (k) => change(() => {
+        keep = k;
+      })
+    };
+  }
+
+  // demo/app.js
+  var $ = (i) => document.getElementById(i);
+  var dg = $("dg");
+  var undo = null;
+  var tm;
+  var leave = null;
+  var store = createDemoStore({ onChange: () => draw() });
+  var { put, drop, all } = store;
+  var about = () => store.info;
+  var F = () => forecast({ rows: all(), n: Date.now(), cfg: about().cfg });
+  var every = all;
+  var meName = PEOPLE[0][0];
+  var colour = (n) => about().who.find((w) => w[0] === n)?.[1] || "#e8e6ef";
+  var who = () => meName;
+  var av = (n) => `<i class="av" style="font-style:normal;background:${esc(colour(n))}" aria-hidden="true">${esc(n.slice(0, 2) || "?")}</i>`;
+  function askWho(next2, q) {
+    pop("up", q || "Who are you?");
+    $("db").innerHTML = '<div class="ww">' + about().who.map(([n]) => `<button type="button" data-w="${esc(n)}">${av(n)}${esc(n)}</button>`).join("") + "</div>";
+    $("db").onclick = (e) => {
+      const n = e.target.closest("[data-w]")?.dataset.w;
+      if (!n) return;
+      dg.close();
+      if (q) return next2(n);
+      meName = n;
+      draw();
+      if (next2) next2();
+    };
+    $("fm").onsubmit = (e) => e.preventDefault();
+    if (!dg.open) dg.showModal();
+  }
+  var need = (f) => who() ? f() : askWho(f);
+  var p2 = (n) => String(n).padStart(2, "0");
+  var T = (t) => {
+    const d = new Date(t);
+    return p2(d.getHours()) + ":" + p2(d.getMinutes());
+  };
+  var R = (t) => T(Math.round(t / 3e5) * 3e5);
+  var newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  var at = (v, ref) => {
+    const [h, m] = v.split(":"), d = new Date(ref || Date.now());
+    d.setHours(h, m, 0, 0);
+    let t = +d;
+    if (ref) {
+      if (t - ref > 12 * HR) t -= 864e5;
+      else if (ref - t > 12 * HR) t += 864e5;
+    }
+    const over = t - Date.now();
+    return over <= MIN ? t : !ref && over > 3 * HR ? t - 864e5 : null;
+  };
+  var dur = (ms) => {
+    const m = Math.max(0, Math.floor(ms / MIN));
+    return m < 60 ? m + "m" : (m / 60 | 0) + "h " + p2(m % 60) + "m";
+  };
+  var esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt() + ";");
+  var IC = {
+    milk: '<svg class="i" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 7V5a3 3 0 0 1 6 0v2z" fill="#ffb27a"/><rect x="10" y="7" width="12" height="4" rx="1.500" fill="#1677c9"/><path d="M11 11h10c0 2 2.500 3 2.500 6v9a4 4 0 0 1-4 4h-7a4 4 0 0 1-4-4v-9c0-3 2.500-4 2.500-6z" fill="#d9f0ff" stroke="#1677c9" stroke-width="1.800"/><path d="M9.500 19h13v7a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3z" fill="#fff"/></svg>',
+    diaper: '<svg class="i" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26v5c0 8-6 13-13 13S3 21 3 13z" fill="#ffe1ea" stroke="#e2476d" stroke-width="1.800" stroke-linejoin="round"/><path d="M3 14c5 0 8 4 8 10M29 14c-5 0-8 4-8 10" fill="none" stroke="#e2476d" stroke-width="1.800"/><path d="M16 18.500l-3-3a1.900 1.900 0 0 1 3-2.300 1.900 1.900 0 0 1 3 2.300z" fill="#e2476d"/></svg>',
+    sleep: '<svg class="i" viewBox="0 0 32 32" aria-hidden="true"><path d="M27 20A12 12 0 0 1 12 5a12 12 0 1 0 15 15z" fill="#cfc5ff" stroke="#6547cf" stroke-width="1.800" stroke-linejoin="round"/></svg>'
+  };
+  var NAME = { milk: "Milk", diaper: "Diaper", sleep: "Sleep" };
+  var label = (x) => unfinished(x) ? NAME[x.k] : x.k === "milk" ? x.ml + " ml" : x.mark ? "Woke up" : x.k === "sleep" ? x.e ? "Slept " + dur(x.e - x.t) : "Asleep" : [x.pee ? x.pee === 100 ? "Full pee" : `Pee ${x.pee}%` : "", x.poo ? `${x.poo.toLowerCase()} poop` : ""].filter(Boolean).join(", ").replace(/^./, (c) => c.toUpperCase());
+  var dayRows = () => all().filter((x) => NAME[x.k] && (x.t >= day0(Date.now()) || x.e >= day0(Date.now()) || x.k === "sleep" && !x.e));
+  var span = (x) => x.mark ? T(x.e) : x.k === "sleep" && x.e ? T(x.t) + " \u2013 " + T(x.e) : T(x.t);
+  function tick(f = F()) {
+    const l = f.sleepNow(), n = Date.now(), a = l && !l.e, w = !a && l?.e && n - l.e < 12 * HR, g = !a && !w && f.guess(), s = Math.max(0, Math.floor((n - (l?.t || n)) / 1e3)), name = about().name;
+    $("st").textContent = f.tooLong(l) ? "Still asleep?" : a ? name + " is asleep" : name + " is awake";
+    $("tm").textContent = a ? (s >= 3600 ? (s / 3600 | 0) + ":" : "") + p2((s / 60 | 0) % 60) + ":" + p2(s % 60) : w ? dur(n - l.e) : g ? dur(n - g) : "Hello!";
+    $("sn").textContent = a ? "since " + T(l.t) : w ? "since " + T(l.e) : g ? "since about " + T(g) : "";
+    return { a, w };
+  }
+  var ring = (p, c, big, small, t) => `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" class="tk"/><circle cx="60" cy="60" r="51" class="pr ${c}" pathLength="100" stroke-dasharray="${Math.min(100, Math.max(0, p * 100))} 100"/></svg><span><b>${big}</b><small>${small}</small></span><em class="${c}">${t}</em>`;
+  function next(id, name, w, t, a) {
+    const n = Date.now(), q = w && (n > w[1] ? "Now" : word(w, n)), c = w && T(Math.round((w[2] || (w[0] + w[1]) / 2) / 3e5) * 3e5);
+    $(id).innerHTML = `<small>${name}</small><b class="${q && q !== "Later" ? "hot" : ""}">${!w ? t : q === "Now" ? a ? "When she wakes" : "Now" : q === "Soon" ? "Soon, " + c : c}</b>`;
+  }
+  function draw() {
+    const f = F(), { a } = tick(f), m = f.milkNext(), s = f.sleepNext(), S = f.stats(), k = S.milk, z = S.sleep, n = Date.now(), last = every().filter((x) => x.k === "milk").at(-1), keep = store.keep, name = about().name;
+    document.title = name + "'s day";
+    document.body.classList.toggle("zz", !!a);
+    $("star").dataset.f = a ? "sleep" : s.w && word(s.w, n) !== "Later" ? "tired" : "happy";
+    $("r1").innerHTML = ring(k.now / k.goal, k.s[0], k.now, "of " + k.goal + " ml", k.s[1]);
+    $("r2").innerHTML = z.night ? ring(z.now / z.goal, z.s[0], dur(z.now * HR), "of " + z.goal + "h", z.s[1]) : ring(0, "n", "+", "last night", "Add sleep");
+    $("r1").setAttribute("aria-label", `Milk today ${k.now} ml. ${k.s[1]}. Details`);
+    $("r2").setAttribute(
+      "aria-label",
+      z.night ? `Sleep today ${dur(z.now * HR)}. ${z.s[1]}. Details` : "Add last night's sleep"
+    );
+    next("n1", "Milk expected", m, "Log a milk", a && m && n > m[1]);
+    $("l1").textContent = last && n - last.t < 864e5 ? `Last ${T(last.t)}` : "";
+    next(
+      "n2",
+      { Nap: "Nap expected", Bed: "Bedtime expected", Wake: "Wake-up expected", Sleep: "Night", Night: "Night" }[s.n],
+      s.w,
+      s.s || "Not sure yet"
+    );
+    $("l2").textContent = s.w ? (s.n === "Nap" ? "Usually " : "") + R(s.w[0]) + " to " + R(s.w[1]) : "";
+    $("zb").textContent = a ? "Awake" : "Sleep";
+    const u = who();
+    $("me").innerHTML = u ? av(u) + esc(u) : '<i class="av" style="font-style:normal;background:#fff">?</i>Your name';
+    const L = dayRows(), D = L.filter((x) => x.k === "diaper");
+    $("dn").textContent = D.length + " today";
+    $("dl").textContent = D.length ? "Last at " + T(D.at(-1).t) : "";
+    const todo = all().filter(unfinished).reverse(), day = (t2) => t2 >= day0(n) ? "" : new Date(t2).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + " ";
+    $("todo").hidden = !todo.length;
+    $("tl").innerHTML = todo.map(
+      (x) => `<li><button data-id="${esc(x.id)}">${IC[x.k]}<b>${NAME[x.k]}<small>${day(x.t)}${T(x.t)}${x.by ? " \xB7 " + esc(x.by) : ""}</small></b><span class="fin">Finish</span></button></li>`
+    ).join("");
+    $("log").innerHTML = L.length ? L.reverse().map(
+      (x) => `<li><button data-id="${esc(x.id)}">${IC[x.k]}<b>${esc(label(x))}${unfinished(x) ? "<br><em>To finish</em>" : ""}</b><span>${span(x)}</span></button><button class="by" data-by="${esc(x.id)}" aria-label="${x.by ? "Logged by " + esc(x.by) + ". Change" : "Add a name"}">${x.by ? `<i style="background:${esc(colour(x.by))}">${esc(x.by)}</i>` : '<i class="no">Add name</i>'}</button></li>`
+    ).join("") : '<li class="sub">Nothing yet</li>';
+    for (const [q, id] of [
+      ["milk", "c1"],
+      ["sleep", "c2"],
+      ["diaper", "c3"]
+    ])
+      $(id).hidden = keep[q] === "stop";
+    const t = f.stopAsk(keep);
+    $("tip").hidden = !t;
+    if (t) {
+      $("tq").textContent = `${name} is growing up! Stop logging ${t[2]}?`;
+      $("tip").dataset.k = t[0];
+    }
+    $("bk").hidden = !Object.values(keep).includes("stop");
+  }
+  function pop(cls, title) {
+    leave = null;
+    dg.className = cls;
+    $("dt").textContent = title;
+    $("er").textContent = "";
+    $("ok").hidden = $("del").hidden = true;
+    $("db").onclick = $("db").oninput = null;
+  }
+  var quit = () => {
+    const f = leave;
+    leave = null;
+    dg.close();
+    f?.();
+  };
+  function info(k) {
+    const q = F().stats()[k], f = k === "milk" ? (v) => Math.round(v) + " ml" : (v) => dur(v * HR);
+    pop("", NAME[k]);
+    $("db").innerHTML = "<dl>" + [
+      ["Today", f(q.now)],
+      ["Last 24 hours", f(q.day)],
+      ...q.u ? [["Her usual day", f(q.u)]] : [],
+      ["Guide for a day", k === "milk" ? `${q.g[0]} to ${q.g[1]} ml` : `${q.g[0]} to ${q.g[1]} hours`]
+    ].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("") + "</dl>" + (k === "milk" && q.s[0] === "r" ? '<p class="doc">Not drinking or few wet diapers? Call her doctor.</p>' : '<p class="sub">The colour follows the last 24 hours.</p>');
+    $("fm").onsubmit = (e) => e.preventDefault();
+    dg.showModal();
+  }
+  var sg = (n, o, v, c = "") => `<div class="sg ${c}" data-n="${n}">${o.map(([x, t, e]) => `<button type="button" data-v="${x}" aria-pressed="${String(x) === String(v ?? "")}" ${c === "pee" ? `style="--h:${x}"` : ""}>${e || ""}${t}</button>`).join("")}</div>`;
+  var dot = (c) => `<i style="background:${c}"></i>`;
+  function first(k) {
+    const x = { id: newId(), k, t: Date.now(), by: who(), ...k === "milk" ? { ml: 0 } : { pee: 0 } };
+    put(x);
+    sheet(k, x, "new");
+  }
+  function sheet(k, old, ask) {
+    const x = old ? { ...old } : { id: newId(), k, t: Date.now(), by: who() }, isNew = ask === "new", open = !!old && unfinished(old);
+    let touched = ask === "wake" || ask === "night", sure = 0, fresh = true, ago = isNew || !old ? 0 : null, exact = null;
+    const chips = !old || isNew || k === "sleep" && !x.e;
+    pop("", ask === "wake" ? "When did she wake?" : ask === "night" ? "Last night" : k === "wake" ? "Woke up" : NAME[k]);
+    const chk = () => $("ok").disabled = k === "milk" ? !(x.ml >= 5 && x.ml <= 350) : k === "diaper" && !x.pee && !x.poo;
+    const body = () => {
+      $("db").innerHTML = (isNew ? `<p class="sub kept">Saved at ${T(old.t)}. Add the rest now or later.</p>` : "") + (k === "milk" ? `<div class="am"><output id="ml" class="${x.ml ? "" : "no"}">${x.ml || 0}</output><b>ml</b></div>` + sg(
+        "ml",
+        [100, 130, 150, 170].map((v) => [v, v]),
+        x.ml
+      ) + '<div class="kp">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "C", 0, "\u232B"].map(
+        (v) => `<button type="button" data-p="${v}" ${v === "\u232B" ? 'aria-label="Delete digit"' : v === "C" ? 'aria-label="Clear"' : ""}>${v}</button>`
+      ).join("") + "</div>" : "") + (k === "diaper" ? "<h3>Pee</h3>" + sg(
+        "pee",
+        [25, 50, 75, 100].map((v) => [v, v === 100 ? "Full" : v + "%"]),
+        x.pee,
+        "pee"
+      ) + "<h3>Poop</h3>" + sg(
+        "poo",
+        [
+          ["", "None"],
+          ["Small", "Small"],
+          ["Big", "Big"]
+        ],
+        x.poo
+      ) + (x.poo ? "<h3>Colour</h3>" + sg(
+        "col",
+        [
+          ["Yellow", "Yellow", dot("#f5c52c")],
+          ["Green", "Green", dot("#6f9a3a")],
+          ["Brown", "Brown", dot("#8a5a34")],
+          ["Other", "Other", dot("#b9b3c9")]
+        ],
+        x.col
+      ) : "") : "") + (chips ? sg(
+        "ago",
+        [
+          [0, "Now"],
+          [5, "5 min ago"],
+          [15, "15 min ago"]
+        ],
+        ago,
+        "ago"
+      ) : "") + `<div class="tr"><label for="ft"><span>${k === "sleep" ? "From" : "Time"}</span><input type="time" id="ft" required value="${T(x.t)}"></label>${k === "sleep" && x.e ? `<label for="fe"><span>To</span><input type="time" id="fe" required value="${T(x.e)}"></label>` : ""}</div>`;
+      chk();
+    };
+    $("ok").hidden = false;
+    $("del").hidden = !old || ask === "night";
+    body();
+    const press = (v) => $("db").querySelectorAll("[data-n=ago] button").forEach((o) => o.setAttribute("aria-pressed", o.dataset.v === String(v)));
+    $("db").oninput = () => {
+      touched = true;
+      exact = ago = null;
+      press(null);
+    };
+    const when = () => exact ?? (touched ? at($("ft").value, isNew ? 0 : old && old.t) : old ? x.t : Date.now());
+    const save = () => {
+      const no = (t2) => {
+        $("er").textContent = t2;
+      };
+      const t = when();
+      if (t === null) return no("That time is in the future");
+      if (touched && $("fe")) {
+        const [h, m] = $("fe").value.split(":"), d = new Date(t);
+        d.setHours(h, m, 0, 0);
+        const e2 = +d <= t ? +d + 864e5 : +d;
+        if (e2 > Date.now() + MIN || e2 - t > 16 * HR) return no("Check the two times");
+        x.e = e2;
+      }
+      x.t = t;
+      if (k === "milk" && (x.ml < 30 || x.ml > 250) && sure !== x.ml) {
+        sure = x.ml;
+        return no(`${x.ml} ml? Tap Save again`);
+      }
+      leave = null;
+      dg.close();
+      if (k === "wake") {
+        put({ id: x.id, k: "sleep", t: x.t - MIN, e: x.t, mark: 1, by: x.by || who() });
+        undo = old ? null : () => drop(x.id);
+        return toast("Saved", 1);
+      }
+      if (ask === "wake")
+        F().openNaps().forEach((o) => o.id !== x.id && drop(o.id));
+      put(x);
+      undo = !old || isNew || ask === "night" ? () => drop(x.id) : () => put(ask ? { ...old, e: 0 } : old);
+      toast("Saved", 1);
+    };
+    $("db").onclick = (e) => {
+      const pk = e.target.closest("[data-p]");
+      if (pk) {
+        const v2 = pk.dataset.p, c = fresh && v2 !== "\u232B" ? "" : String(x.ml || "");
+        fresh = false;
+        x.ml = v2 === "C" ? 0 : v2 === "\u232B" ? +c.slice(0, -1) : +(c + v2).slice(0, 3);
+        $("ml").textContent = x.ml;
+        $("ml").className = x.ml ? "" : "no";
+        $("db").querySelectorAll("[data-n=ml] button").forEach((o) => o.setAttribute("aria-pressed", +o.dataset.v === x.ml));
+        $("er").textContent = "";
+        return chk();
+      }
+      const b = e.target.closest(".sg button");
+      if (!b) return;
+      const n = b.parentNode.dataset.n, v = b.dataset.v;
+      if (n === "ago") {
+        ago = +v;
+        exact = Date.now() - ago * MIN;
+        $("ft").value = T(exact);
+        $("er").textContent = "";
+        return press(ago);
+      }
+      fresh = true;
+      const ft = $("ft").value;
+      x[n] = n === "ml" || n === "pee" ? n === "pee" && x.pee === +v ? 0 : +v : v;
+      if (!x.poo) delete x.col;
+      body();
+      $("ft").value = ft;
+      $("db").querySelector(`[data-n=${n}] [data-v="${v}"]`)?.focus({ preventScroll: true });
+      if (n === "ml" && open) save();
+    };
+    $("fm").onsubmit = (e) => {
+      e.preventDefault();
+      save();
+    };
+    $("del").onclick = () => {
+      leave = null;
+      dg.close();
+      drop(old.id);
+      undo = () => put(old);
+      toast("Deleted", 1);
+    };
+    if (open)
+      leave = () => {
+        const t = when(), y = { ...x, t: t ?? old.t, ...k === "milk" ? { ml: 0 } : {} };
+        if (JSON.stringify(y) !== JSON.stringify(old)) put(y);
+        if (isNew) {
+          undo = () => drop(old.id);
+          toast(unfinished(y) ? "Saved. Finish it later" : "Saved", 1);
+        }
+      };
+    dg.showModal();
+  }
+  function toast(t, c) {
+    $("tt").textContent = t;
+    $("tu").hidden = !c || !undo;
+    $("toast").hidden = false;
+    clearTimeout(tm);
+    tm = setTimeout(() => $("toast").hidden = true, c ? 6e3 : 2500);
+  }
+  $("no").onclick = quit;
+  dg.onclick = (e) => {
+    if (e.target === dg) quit();
+  };
+  dg.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    quit();
+  });
+  $("tu").onclick = () => {
+    const f = undo;
+    undo = null;
+    f?.();
+    toast("Undone");
+  };
+  $("me").onclick = () => askWho();
+  function sleepTap() {
+    const f = F(), o = f.openNaps(), l = o[0], n = Date.now();
+    if (f.tooLong(l)) return sheet("sleep", { ...l, e: n }, "wake");
+    if (l) {
+      o.slice(1).forEach((x) => drop(x.id));
+      put({ ...l, e: n });
+      undo = () => put(l);
+    } else {
+      const id = newId();
+      put({ id, k: "sleep", t: n, e: 0, by: who() });
+      undo = () => drop(id);
+    }
+    toast("Saved", 1);
+  }
+  var DO = {
+    milk: () => need(() => first("milk")),
+    diaper: () => need(() => first("diaper")),
+    sleep: () => need(sleepTap)
+  };
+  $("zb").onclick = DO.sleep;
+  $("b1").onclick = DO.milk;
+  $("b3").onclick = DO.diaper;
+  $("nw").onclick = () => need(() => {
+    const l = F().sleepNow();
+    l && (!l.e || Date.now() - l.e < 12 * HR) ? l.mark ? sheet("wake", { ...l, t: l.e }) : sheet("sleep", l) : sheet("wake");
+  });
+  $("r1").onclick = () => info("milk");
+  $("r2").onclick = () => {
+    const f = F();
+    f.stats().sleep.night ? info("sleep") : need(() => {
+      const g = f.guess() || Math.min(Date.now(), day0(Date.now()) + 7 * HR);
+      sheet("sleep", { id: newId(), k: "sleep", t: day0(Date.now()) - 4 * HR, e: g, by: who() }, "night");
+    });
+  };
+  $("log").onclick = $("tl").onclick = (e) => {
+    const p = e.target.closest("[data-by]"), b = e.target.closest("[data-id]");
+    if (p) {
+      const x2 = store.get(p.dataset.by);
+      return x2 && askWho((n) => put({ ...store.get(x2.id) || x2, by: n }), "Who logged this?");
+    }
+    const x = b && store.get(b.dataset.id);
+    if (x) x.mark ? sheet("wake", { ...x, t: x.e }) : sheet(x.k, x);
+  };
+  $("ty").onclick = () => store.setKeep({ ...store.keep, [$("tip").dataset.k]: "stop" });
+  $("tn").onclick = () => store.setKeep({ ...store.keep, [$("tip").dataset.k]: "keep" });
+  $("bk").onclick = () => store.setKeep({ ...Object.fromEntries(Object.keys(store.keep).map((k) => [k, "keep"])), sleep: "keep" });
+  draw();
+  setInterval(() => tick(), 1e3);
+  setInterval(draw, 2e4);
+})();
+</script>
+  </body>
+</html>
